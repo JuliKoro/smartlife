@@ -61,12 +61,14 @@ public class Comercio {
     }
 
     // Regla de negocio: un comercio solo puede registrar ventas de productos que vende.
-    // Si se cumple, guarda la venta y notifica a todos los observadores (patrón Observer).
+    // Si se cumple, guarda la venta, la asocia a este comercio y notifica a todos los
+    // observadores (patrón Observer).
     // El service que llama a este método no sabe quiénes son los interesados.
     public void agregarVenta(Venta venta) {
         if(!sonTodosProductosPropios(venta.getItems().stream().map(ItemVenta::getProducto).toList())) {
             throw new IllegalArgumentException("El comercio no puede registrar ventas de productos que no vende");
         }
+        venta.setComercio(this);
         this.ventas.add(venta);
         this.observadores.forEach(o -> o.serNotificadoDe(venta));
     }

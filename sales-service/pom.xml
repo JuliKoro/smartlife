@@ -20,6 +20,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
+        <!-- Cliente HTTP (RestClient) para consumir APIs de otros sistemas, por ejemplo SVIBAA.
+             En Spring Boot 4 el RestClient.Builder autoconfigurado vive en este starter. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
         <!-- Bean Validation (Jakarta Validation + Hibernate Validator): validaciones declarativas en los DTOs -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

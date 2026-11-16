@@ -13,7 +13,9 @@
  * solo a la interfaz {@code ObservadorVenta}. Eso baja el acoplamiento y permite
  * agregar un interesado nuevo sin tocar {@code Comercio}.
  *
- * Pendiente: los dos observadores todavía son stubs (solo cuentan llamadas) y el
- * seeder no los registra en el comercio.
+ * Cada observador delega la comunicación con el sistema externo en un <b>adapter</b>
+ * ({@code SffaAdapter}, {@code SvibaaAdapter}). Las interfaces de los adapters las define el
+ * dominio y las implementaciones están en el paquete {@code integrations}. El seeder registra
+ * los dos observadores en el comercio.
  */
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers;

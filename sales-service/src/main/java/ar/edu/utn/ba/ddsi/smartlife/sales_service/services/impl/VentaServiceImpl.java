@@ -61,18 +61,23 @@ public class VentaServiceImpl implements VentaService {
 			venta.agregarItem(new ItemVenta(producto, itemRequest.cantidad()));
 		}
 
-		// 4. Delegar en el dominio: el comercio registra la venta y notifica a sus observadores
+		// 4. Persistir ANTES de notificar: el repositorio le asigna el id, y así SFFA y SVIBAA
+		//    reciben la venta con su número.
+		ventaRepository.save(venta);
+
+		// 5. Delegar en el dominio: el comercio registra la venta y notifica a sus observadores
 		//    (patrón Observer: el service no sabe quiénes son los interesados).
-		//    El dominio lanza IllegalArgumentException; acá se traduce a una excepción de negocio (400).
+		//    Si el dominio la rechaza (IllegalArgumentException), se deshace el guardado y se
+		//    traduce a una excepción de negocio (400). Con una base de datos esto sería una
+		//    transacción (@Transactional) que hace rollback sola.
 		try {
 			comercio.agregarVenta(venta);
 		} catch (IllegalArgumentException ex) {
+			ventaRepository.delete(venta);
 			throw new BusinessException(ex.getMessage());
 		}
-		// 5. Persistir
-		ventaRepository.save(venta);
 
 		// 6. Mapear a DTO de salida (VentaMapper): los totales los calcula la Venta (dominio)
-		return ventaMapper.toResponse(venta, comercio);
+		return ventaMapper.toResponse(venta);
 	}
 }

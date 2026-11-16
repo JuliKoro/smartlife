@@ -4,6 +4,10 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.comercio.Comer
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.impuestos.EI;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.impuestos.EO;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.impuestos.IVA;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers.ObservadorSffa;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers.ObservadorSvibaa;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers.SffaAdapter;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers.SvibaaAdapter;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.productos.TipoProducto;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.repositories.ComercioRepository;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.repositories.TipoProductoRepository;
@@ -30,11 +34,11 @@ import org.springframework.context.annotation.Configuration;
  * <ul>
  *   <li>Tipo de producto 1 "Hogar" → IVA + EI.</li>
  *   <li>Tipo de producto 2 "Electrónico" → IVA + EO.</li>
- *   <li>Comercio 1.</li>
+ *   <li>Comercio 1, con los observadores de SFFA y SVIBAA registrados.</li>
  * </ul>
  * Estos IDs son los que se usan en la colección de Postman y en los tests.
- * Ojo: el comercio se crea sin observadores (SFFA/SVIBAA), así que las ventas hechas por la
- * API todavía no notifican a nadie.
+ * Los adapters de SFFA y SVIBAA son beans: Spring los inyecta como parámetros del método y
+ * acá se los pasa a cada observador al crearlo.
  */
 @Configuration
 public class DataInitializer {
@@ -44,7 +48,10 @@ public class DataInitializer {
 	public static final long COMERCIO_DEFAULT_ID = 1L;
 
 	@Bean
-	public CommandLineRunner seedData(TipoProductoRepository tipoProductoRepository, ComercioRepository comercioRepository) {
+	public CommandLineRunner seedData(TipoProductoRepository tipoProductoRepository,
+									  ComercioRepository comercioRepository,
+									  SffaAdapter sffaAdapter,
+									  SvibaaAdapter svibaaAdapter) {
 		return args -> {
 			if (tipoProductoRepository.findById(TIPO_HOGAR_ID).isEmpty()) {
 				TipoProducto hogar = new TipoProducto(TIPO_HOGAR_ID, "Hogar");
@@ -57,7 +64,10 @@ public class DataInitializer {
 				tipoProductoRepository.save(electronico);
 			}
 			if (comercioRepository.findById(COMERCIO_DEFAULT_ID).isEmpty()) {
-				comercioRepository.save(new Comercio(COMERCIO_DEFAULT_ID));
+				Comercio comercio = new Comercio(COMERCIO_DEFAULT_ID);
+				// Interesados en las ventas del comercio (patrón Observer)
+				comercio.agregarObservadores(new ObservadorSffa(sffaAdapter), new ObservadorSvibaa(svibaaAdapter));
+				comercioRepository.save(comercio);
 			}
 		};
 	}

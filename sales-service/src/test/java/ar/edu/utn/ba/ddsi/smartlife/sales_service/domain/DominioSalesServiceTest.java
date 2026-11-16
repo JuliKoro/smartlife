@@ -52,8 +52,9 @@ class DominioSalesServiceTest {
 
         generadorIdSecuencial = new GeneradorIdSecuencial();
 
-        observadorSffa = new ObservadorSffa();
-        observadorSvibaa = new ObservadorSvibaa();
+        // Adapters falsos (lambdas que no hacen nada): el test de dominio no habla con sistemas externos
+        observadorSffa = new ObservadorSffa(venta -> { });
+        observadorSvibaa = new ObservadorSvibaa(venta -> { });
 
         comercio = new Comercio(generadorIdSecuencial.siguiente());
 

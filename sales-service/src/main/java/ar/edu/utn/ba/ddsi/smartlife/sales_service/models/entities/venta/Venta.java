@@ -1,5 +1,6 @@
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.venta;
 
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.comercio.Comercio;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,6 +16,10 @@ import java.util.List;
  * Los totales se calculan sumando los de cada item. En la Clase 04 el id pasó de {@code long}
  * final a {@code Long} con setter: la venta se crea con id null y el repositorio se lo asigna
  * al guardarla.
+ *
+ * La venta guarda la referencia al {@link Comercio} que la registró (la asigna
+ * {@code Comercio.agregarVenta}). Así los observadores y el evento VentaRegistrada pueden
+ * informar de qué comercio es la venta sin recibir parámetros extra.
  */
 @Getter
 public class Venta {
@@ -23,6 +28,8 @@ public class Venta {
 	private Long id;
 	private LocalDate fechaRegistro;
 	private List<ItemVenta> items;
+	@Setter
+	private Comercio comercio;
 
 	public Venta(Long id) {
 		this.id = id;

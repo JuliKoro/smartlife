@@ -25,6 +25,7 @@
  *   mappers          → transforman entidades de dominio en DTOs
  *   exceptions       → excepciones propias que se traducen a códigos HTTP
  *   config           → configuración de Spring (seeder de datos)
+ *   integrations     → adapters hacia sistemas externos (SFFA, SVIBAA)
  *   utils            → utilidades (generador de IDs)
  * </pre>
  *

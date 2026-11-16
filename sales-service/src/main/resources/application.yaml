@@ -3,3 +3,11 @@ spring:
     name: sales-service
 server:
   port: 8082
+
+# Configuración propia de SmartLife
+smartlife:
+  integrations:
+    svibaa:
+      # URL base de la API REST de SVIBAA. Vacía = integración deshabilitada
+      # (su interfaz todavía no se conoce). Ejemplo: http://localhost:9090/svibaa
+      url: ""

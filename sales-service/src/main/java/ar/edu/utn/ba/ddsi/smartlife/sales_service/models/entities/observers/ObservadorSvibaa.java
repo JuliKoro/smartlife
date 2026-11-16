@@ -6,20 +6,22 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Observador para SVIBAA (Servicio de Verificación de Impuestos Bien Aplicados), que verifica
- * si los impuestos se calcularon bien. Se integrará con una <b>API REST</b> cuya interfaz
- * todavía no se conoce.
+ * si los impuestos se calcularon bien. Se integra con una <b>API REST</b>.
  *
- * Por ahora es un stub: solo cuenta las notificaciones recibidas (lo usan los tests).
+ * Delega la llamada HTTP en un {@link SvibaaAdapter} (patrón Adapter), igual que
+ * {@link ObservadorSffa} con SFFA.
  */
-@Getter
 @RequiredArgsConstructor
 public class ObservadorSvibaa implements ObservadorVenta {
-    @Getter
-    private long cantLlamadas = 0;
+
+	private final SvibaaAdapter svibaa;
+
+	@Getter
+	private long cantLlamadas; // cuántas ventas recibió (lo usan los tests)
 
 	@Override
 	public void serNotificadoDe(Venta venta) {
-        //TODO: pendiente de integración real
 		cantLlamadas++;
+		svibaa.informarVenta(venta);
 	}
 }
