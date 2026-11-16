@@ -5,6 +5,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaCreateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.services.VentaService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,7 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
  * <b>sincrónica</b> (REST): el que llama espera la respuesta.
  * Mismo esquema que {@link ProductoController}: conoce la interfaz del service,
  * recibe y devuelve DTOs y no tiene lógica de negocio.
+ * También registra cada request que llega con el logger que genera {@code @Slf4j}.
  */
+@Slf4j
 @RestController
 @RequestMapping("/sales-service/ventas")
 public class VentaController {
@@ -39,6 +42,7 @@ public class VentaController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<VentaResponse> create(@Valid @RequestBody VentaCreateRequest request) { // @Valid → Bean Validation
+		log.info("POST /sales-service/ventas body={}", request);
 		return ApiResponse.ok(ventaService.create(request)); // respuesta estándar { success, data }
 	}
 }

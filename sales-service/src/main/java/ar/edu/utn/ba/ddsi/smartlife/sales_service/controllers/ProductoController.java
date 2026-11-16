@@ -7,6 +7,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoResponse
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoUpdateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.services.ProductoService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,7 +41,14 @@ import java.util.List;
  * Todas las respuestas usan el formato estándar {@link ApiResponse}: el DTO va dentro de
  * {@code data} ({@code ApiResponse.ok(dto)}). La excepción es el DELETE: con 204 No Content
  * la respuesta no tiene body.
+ *
+ * <b>Logging:</b> {@code @Slf4j} (Lombok) genera un atributo {@code log} (SLF4J, que en Spring
+ * Boot escribe con Logback). Cada endpoint registra la request que llegó, como sugirió el
+ * docente: "podrían loguear acá en el controller que llegó una request" para ir viendo qué
+ * pasa. Se usan placeholders {@code {}} en vez de concatenar strings: el mensaje solo se arma
+ * si ese nivel de log está activo.
  */
+@Slf4j
 @RestController
 @RequestMapping("/sales-service/productos")
 public class ProductoController {
@@ -66,6 +74,7 @@ public class ProductoController {
 	 */
 	@GetMapping
 	public ApiResponse<List<ProductoResponse>> getAll(@RequestParam(required = false) Long comercioId) {
+		log.info("GET /sales-service/productos comercioId={}", comercioId);
 		return ApiResponse.ok(productoService.findAll(comercioId)); // "le patea la pelota al service"
 	}
 
@@ -77,6 +86,7 @@ public class ProductoController {
 	 */
 	@GetMapping("/{id}")
 	public ApiResponse<ProductoResponse> getById(@PathVariable Long id) {
+		log.info("GET /sales-service/productos/{}", id);
 		return ApiResponse.ok(productoService.findById(id));
 	}
 
@@ -91,6 +101,7 @@ public class ProductoController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<ProductoResponse> create(@Valid @RequestBody ProductoCreateRequest request) {
+		log.info("POST /sales-service/productos body={}", request); // los records traen toString()
 		return ApiResponse.ok(productoService.create(request));
 	}
 
@@ -102,6 +113,7 @@ public class ProductoController {
 	 */
 	@PutMapping("/{id}")
 	public ApiResponse<ProductoResponse> update(@PathVariable Long id, @Valid @RequestBody ProductoUpdateRequest request) {
+		log.info("PUT /sales-service/productos/{} body={}", id, request);
 		return ApiResponse.ok(productoService.update(id, request));
 	}
 
@@ -113,6 +125,7 @@ public class ProductoController {
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
+		log.info("DELETE /sales-service/productos/{}", id);
 		productoService.deleteById(id);
 	}
 
@@ -122,6 +135,7 @@ public class ProductoController {
 	 */
 	@GetMapping("/{id}/precio")
 	public ApiResponse<PrecioProductoResponse> getPrecio(@PathVariable Long id) {
+		log.info("GET /sales-service/productos/{}/precio", id);
 		return ApiResponse.ok(productoService.getPrecio(id));
 	}
 }

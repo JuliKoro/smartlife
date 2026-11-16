@@ -7,6 +7,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ConflictException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import jakarta.servlet.ServletException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponseException;
@@ -36,6 +37,7 @@ import java.util.stream.Collectors;
  * (componente transversal). Este es el lugar natural para enchufarlo, porque todas
  * las excepciones pasan por acá.
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -103,6 +105,12 @@ public class GlobalExceptionHandler {
 	// Arma la respuesta de error: código HTTP + respuesta estándar con success = false.
 	// ResponseEntity es otra forma (además de @ResponseStatus) de elegir el código de estado.
 	private ResponseEntity<ApiResponse<Void>> build(HttpStatus status, String code, String message) {
+		// Deja registrado en el log qué respuesta de error salió (WARN para 4xx, ERROR para 5xx)
+		if (status.is5xxServerError()) {
+			log.error("Respuesta {} {}: {}", status.value(), code, message);
+		} else {
+			log.warn("Respuesta {} {}: {}", status.value(), code, message);
+		}
 		return ResponseEntity.status(status)
 			.body(ApiResponse.error(new ErrorResponse(code, message)));
 	}
