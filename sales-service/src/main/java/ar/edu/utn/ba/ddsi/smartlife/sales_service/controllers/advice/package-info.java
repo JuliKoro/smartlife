@@ -8,5 +8,7 @@
  *
  * "Si esto no estuviera, nuestro servidor devolvería un 500 cada vez que hubiera
  * una excepción."
+ *
+ * Los errores inesperados (500) se registran con el Logging SDK de common-lib.
  */
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.controllers.advice;

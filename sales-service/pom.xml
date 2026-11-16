@@ -16,6 +16,12 @@
     <packaging>jar</packaging>
 
     <dependencies>
+        <!-- Librería compartida del reactor: Logging SDK de SmartLife -->
+        <dependency>
+            <groupId>ar.edu.utn.ba.ddsi</groupId>
+            <artifactId>common-lib</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>

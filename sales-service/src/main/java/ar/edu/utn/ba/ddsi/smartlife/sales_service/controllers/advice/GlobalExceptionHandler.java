@@ -5,6 +5,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.error.ErrorResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.BusinessException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ConflictException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.ddsi.common.logging.Logger;
 import org.springframework.http.HttpStatus;
 import jakarta.servlet.ServletException;
 import lombok.extern.slf4j.Slf4j;
@@ -33,13 +34,21 @@ import java.util.stream.Collectors;
  *       hasta el controller entra a ese método.</li>
  * </ul>
  *
- * Pendiente: el caso práctico pide manejar los errores con el <b>Logging SDK</b>
- * (componente transversal). Este es el lugar natural para enchufarlo, porque todas
- * las excepciones pasan por acá.
+ * <b>Logging SDK:</b> el caso práctico pide manejar los errores con el Logging SDK
+ * (componente transversal de common-lib). Como todas las excepciones pasan por acá, este es
+ * el lugar donde se registran. Solo se registran los errores <b>inesperados</b> (500): un 404
+ * o un 400 son respuestas esperables del negocio, no fallas del sistema.
  */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	// Logger del Logging SDK (interfaz de common-lib). Spring lo inyecta desde LoggingSdkConfig.
+	private final Logger registroDeErrores;
+
+	public GlobalExceptionHandler(Logger registroDeErrores) {
+		this.registroDeErrores = registroDeErrores;
+	}
 
 	// Recurso inexistente (producto, comercio o tipo de producto) → 404 Not Found
 	@ExceptionHandler(ResourceNotFoundException.class)
@@ -99,6 +108,8 @@ public class GlobalExceptionHandler {
 	// Red de seguridad: cualquier otra excepción → 500, sin exponer detalles internos al cliente
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) {
+		// Error no contemplado: se registra con el Logging SDK (fecha, tipo, mensaje, stack trace)
+		registroDeErrores.log(ex);
 		return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_error", "Ocurrió un error interno");
 	}
 
