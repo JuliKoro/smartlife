@@ -22,6 +22,7 @@
  *   models.entities  → capa de dominio: reglas de negocio (Clase 03)
  *   repositories     → capa de persistencia: guarda y recupera objetos
  *   dtos             → objetos de transferencia de datos (entrada/salida)
+ *   mappers          → transforman entidades de dominio en DTOs
  *   exceptions       → excepciones propias que se traducen a códigos HTTP
  *   config           → configuración de Spring (seeder de datos)
  *   utils            → utilidades (generador de IDs)

@@ -6,6 +6,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoResponse
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoUpdateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.BusinessException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ResourceNotFoundException;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.mappers.ProductoMapper;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.comercio.Comercio;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.productos.Producto;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.productos.TipoProducto;
@@ -35,15 +36,19 @@ public class ProductoServiceImpl implements ProductoService {
 	private final ProductoRepository productoRepository;
 	private final ComercioRepository comercioRepository;
 	private final TipoProductoRepository tipoProductoRepository;
+	// El mapeo entidad → DTO está en su propia clase (antes era un método privado de este service)
+	private final ProductoMapper productoMapper;
 
 	// INYECCIÓN DE DEPENDENCIAS por constructor: ¿quién le pasa estos parámetros? El framework.
 	// Spring busca el bean que implementa cada interfaz (InMemory*Repository) y lo inyecta.
 	public ProductoServiceImpl(ProductoRepository productoRepository,
 						   ComercioRepository comercioRepository,
-						   TipoProductoRepository tipoProductoRepository) {
+						   TipoProductoRepository tipoProductoRepository,
+						   ProductoMapper productoMapper) {
 		this.productoRepository = productoRepository;
 		this.comercioRepository = comercioRepository;
 		this.tipoProductoRepository = tipoProductoRepository;
+		this.productoMapper = productoMapper;
 	}
 
 	/**
@@ -51,8 +56,8 @@ public class ProductoServiceImpl implements ProductoService {
 	 * los productos que venden"); si no, todos. Si el comercio no existe → 404.
 	 * El repo devuelve {@code List<Producto>} (dominio), pero hacia el
 	 * controller nunca salen entidades: con {@code map} se transforma cada una en un DTO.
-	 * {@code this::toResponse} es una <b>referencia a método</b>, equivalente a la lambda
-	 * {@code producto -> this.toResponse(producto)}. Solo se puede usar cuando el parámetro
+	 * {@code productoMapper::toResponse} es una <b>referencia a método</b>, equivalente a la lambda
+	 * {@code producto -> productoMapper.toResponse(producto)}. Solo se puede usar cuando el parámetro
 	 * de la lambda es exactamente el que se le pasa al método.
 	 */
 	@Override
@@ -60,7 +65,7 @@ public class ProductoServiceImpl implements ProductoService {
 		List<Producto> productos = (comercioId == null)
 			? productoRepository.findAll()
 			: productoRepository.findByComercioId(getComercioOrThrow(comercioId).getId());
-		return productos.stream().map(this::toResponse).toList();
+		return productos.stream().map(productoMapper::toResponse).toList();
 	}
 
 	/**
@@ -69,7 +74,7 @@ public class ProductoServiceImpl implements ProductoService {
 	 */
 	@Override
 	public ProductoResponse findById(Long id) {
-		return toResponse(getProductoOrThrow(id));
+		return productoMapper.toResponse(getProductoOrThrow(id));
 	}
 
 	/**
@@ -89,7 +94,7 @@ public class ProductoServiceImpl implements ProductoService {
 		// 4. Persistir
 		productoRepository.save(producto);
 		// 5. Mapear a DTO de salida. No es obligatorio devolver todo: podría ser solo el id o un booleano.
-		return toResponse(producto, comercio);
+		return productoMapper.toResponse(producto);
 	}
 
 	/**
@@ -111,7 +116,7 @@ public class ProductoServiceImpl implements ProductoService {
 		producto.setPrecioBase(request.precioBase());
 		producto.setDescripcion(request.descripcion().trim());
 		productoRepository.save(producto); // save con id existente = actualización
-		return toResponse(producto, comercio);
+		return productoMapper.toResponse(producto);
 	}
 
 	/**
@@ -132,29 +137,7 @@ public class ProductoServiceImpl implements ProductoService {
 	 */
 	@Override
 	public PrecioProductoResponse getPrecio(Long id) {
-		Producto producto = getProductoOrThrow(id);
-		return new PrecioProductoResponse(producto.getId(), producto.getPrecioBase(), producto.totalImpuestos(), producto.precioFinal());
-	}
-
-	// ---------------------------------------------------------------------------------
-	// MAPPERS: transforman entidades de dominio en DTOs.
-	// Se podrían sacar a una clase propia (por ejemplo ProductoMapper) para que el service
-	// quede más limpio, o generarse con librerías como MapStruct.
-	// ---------------------------------------------------------------------------------
-
-	private ProductoResponse toResponse(Producto producto) {
-		return toResponse(producto, producto.getComercio());
-	}
-
-	private ProductoResponse toResponse(Producto producto, Comercio comercio) {
-		return new ProductoResponse(
-			producto.getId(),
-			comercio.getId(),
-			producto.getTipo().getId(),
-			producto.getTipo().getDescripcion(),
-			producto.getPrecioBase(),
-			producto.getDescripcion()
-		);
+		return productoMapper.toPrecioResponse(getProductoOrThrow(id));
 	}
 
 	// ---------------------------------------------------------------------------------

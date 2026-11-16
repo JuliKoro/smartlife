@@ -13,7 +13,7 @@
  *       repositorio y trabajo en objetos").</li>
  *   <li><b>Delegar</b> la lógica de negocio en el dominio.</li>
  *   <li><b>Persistir</b> a través del repositorio.</li>
- *   <li><b>Mapear</b> el resultado a un DTO de salida.</li>
+ *   <li><b>Mapear</b> el resultado a un DTO de salida (con las clases de {@code mappers}).</li>
  * </ol>
  */
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.services.impl;

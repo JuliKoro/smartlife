@@ -5,6 +5,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaCreateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.BusinessException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ResourceNotFoundException;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.mappers.VentaMapper;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.comercio.Comercio;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.productos.Producto;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.venta.ItemVenta;
@@ -29,13 +30,16 @@ public class VentaServiceImpl implements VentaService {
 	private final ComercioRepository comercioRepository;
 	private final ProductoRepository productoRepository;
 	private final VentaRepository ventaRepository;
+	private final VentaMapper ventaMapper;
 
 	public VentaServiceImpl(ComercioRepository comercioRepository,
 					   ProductoRepository productoRepository,
-					   VentaRepository ventaRepository) {
+					   VentaRepository ventaRepository,
+					   VentaMapper ventaMapper) {
 		this.comercioRepository = comercioRepository;
 		this.productoRepository = productoRepository;
 		this.ventaRepository = ventaRepository;
+		this.ventaMapper = ventaMapper;
 	}
 
 	@Override
@@ -68,15 +72,8 @@ public class VentaServiceImpl implements VentaService {
 		// 5. Persistir
 		ventaRepository.save(venta);
 
-		// 6. Mapear a DTO de salida: los totales los calcula la Venta (dominio)
-		return new VentaResponse(
-			venta.getId(),
-			comercio.getId(),
-			venta.getFechaRegistro(),
-			venta.totalPrecioBase(),
-			venta.totalImpuestos(),
-			venta.totalFinal()
-		);
+		// 6. Mapear a DTO de salida (VentaMapper): los totales los calcula la Venta (dominio)
+		return ventaMapper.toResponse(venta, comercio);
 	}
 
 	// Validaciones manuales del request; cualquier error → BusinessException → 400
