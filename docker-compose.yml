@@ -1,0 +1,28 @@
+# Entorno local de SmartLife.
+#   Solo el broker:          docker compose up -d rabbitmq
+#   Broker + sales-service:  docker compose up -d --build
+# Panel de RabbitMQ: http://localhost:15672 (usuario guest / clave guest)
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    ports:
+      - "5672:5672"     # AMQP (lo usan los servicios)
+      - "15672:15672"   # panel web de administración
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sales-service:
+    build:
+      context: .
+      dockerfile: sales-service/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      SMARTLIFE_BROKER_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy

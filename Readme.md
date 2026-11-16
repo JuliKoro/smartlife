@@ -63,6 +63,22 @@ mvn spring-boot:run -pl sales-service
 
 El puerto por defecto está definido en `sales-service/src/main/resources/application.yaml` (8082).
 
+### Broker de eventos (RabbitMQ)
+
+`sales-service` publica el evento `VentaRegistrada` en el exchange de tipo topic `eventos` (routing key `venta.registrada`). Por defecto el broker está deshabilitado y el evento solo se registra en el log, así el servicio y los tests corren sin RabbitMQ.
+
+Para publicar en RabbitMQ:
+
+```bash
+docker compose up -d rabbitmq
+```
+
+```bash
+SMARTLIFE_BROKER_ENABLED=true mvn spring-boot:run -pl sales-service
+```
+
+El panel de RabbitMQ queda en http://localhost:15672 (usuario `guest`, clave `guest`). Para ver los mensajes, crear una cola y vincularla al exchange `eventos` con la binding key `venta.#`.
+
 ---
 
 ## Construcción de imágenes Docker

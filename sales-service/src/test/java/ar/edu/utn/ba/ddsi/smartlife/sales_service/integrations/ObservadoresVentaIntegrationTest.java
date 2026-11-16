@@ -1,5 +1,7 @@
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.integrations;
 
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaDetalle;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.events.PublicadorDeEventos;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers.SffaAdapter;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.observers.SvibaaAdapter;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.venta.Venta;
@@ -21,7 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Verifica de punta a punta que, al registrar una venta por la API, el comercio del seeder
- * notifica a SFFA y SVIBAA (patrón Observer + Adapter).
+ * notifica a SFFA y SVIBAA (patrón Observer + Adapter) y que se publica el evento
+ * VentaRegistrada con el detalle de la venta.
  *
  * {@code @MockitoBean} reemplaza los adapters reales por <b>mocks</b> de Mockito dentro del
  * contexto de Spring, para poder verificar que se los llamó sin depender de los sistemas externos.
@@ -34,6 +37,9 @@ class ObservadoresVentaIntegrationTest {
 
 	@MockitoBean
 	private SvibaaAdapter svibaaAdapter;
+
+	@MockitoBean
+	private PublicadorDeEventos publicadorDeEventos;
 
 	@Autowired
 	private WebApplicationContext context;
@@ -66,5 +72,13 @@ class ObservadoresVentaIntegrationTest {
 		assertEquals(1L, ventaSffa.getValue().getComercio().getId());
 		assertEquals(187.0, ventaSffa.getValue().totalFinal(), 0.01);
 		assertEquals(true, ventaSffa.getValue().getId() != null);
+
+		// Evento VentaRegistrada con el detalle completo
+		ArgumentCaptor<VentaDetalle> evento = ArgumentCaptor.forClass(VentaDetalle.class);
+		verify(publicadorDeEventos).publicarVentaRegistrada(evento.capture());
+		assertEquals(ventaSffa.getValue().getId(), evento.getValue().ventaId());
+		assertEquals(1L, evento.getValue().comercioId());
+		assertEquals("Smart TV 50", evento.getValue().items().get(0).descripcion());
+		assertEquals(87.0, evento.getValue().totalImpuestos(), 0.01);
 	}
 }

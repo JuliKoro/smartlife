@@ -12,7 +12,7 @@
  *   <li>Registro de ventas.</li>
  *   <li>Cálculo de impuestos configurables (IVA, EO, EI).</li>
  *   <li>Notificación a organismos externos (SFFA y SVIBAA).</li>
- *   <li>Publicación del evento VentaRegistrada en el broker (pendiente).</li>
+ *   <li>Publicación del evento VentaRegistrada en el broker.</li>
  * </ul>
  *
  * <h3>Organización en capas (Clase 04 - Orquestación de CU)</h3>
@@ -26,6 +26,7 @@
  *   exceptions       → excepciones propias que se traducen a códigos HTTP
  *   config           → configuración de Spring (seeder de datos)
  *   integrations     → adapters hacia sistemas externos (SFFA, SVIBAA)
+ *   events           → publicación de eventos en el broker (VentaRegistrada)
  *   utils            → utilidades (generador de IDs)
  * </pre>
  *

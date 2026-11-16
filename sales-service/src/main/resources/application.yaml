@@ -1,11 +1,21 @@
 spring:
   application:
     name: sales-service
+  # Conexión a RabbitMQ (solo se usa si smartlife.broker.enabled es true)
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: guest
+    password: guest
 server:
   port: 8082
 
 # Configuración propia de SmartLife
 smartlife:
+  broker:
+    # true = publica los eventos en RabbitMQ (levantarlo con: docker compose up -d rabbitmq)
+    # false = solo los deja en el log (permite correr el servicio sin broker)
+    enabled: ${SMARTLIFE_BROKER_ENABLED:false}
   integrations:
     svibaa:
       # URL base de la API REST de SVIBAA. Vacía = integración deshabilitada

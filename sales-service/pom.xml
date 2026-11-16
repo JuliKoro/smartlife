@@ -26,6 +26,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-restclient</artifactId>
         </dependency>
+        <!-- Mensajería con RabbitMQ (Spring AMQP): publicar eventos en el broker de SmartLife -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
         <!-- Bean Validation (Jakarta Validation + Hibernate Validator): validaciones declarativas en los DTOs -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

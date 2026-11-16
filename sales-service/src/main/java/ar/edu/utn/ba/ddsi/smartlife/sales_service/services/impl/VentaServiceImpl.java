@@ -3,6 +3,7 @@ package ar.edu.utn.ba.ddsi.smartlife.sales_service.services.impl;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.ItemVentaRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaCreateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaResponse;
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.events.PublicadorDeEventos;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.BusinessException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ResourceNotFoundException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.mappers.VentaMapper;
@@ -21,8 +22,9 @@ import org.springframework.stereotype.Service;
  * docente pidió revisarlo como ejercicio. Sigue el mismo esquema que ProductoServiceImpl
  * ({@code @Service}, repositorios inyectados por constructor, DTOs de entrada y salida).
  *
- * Pendiente según el caso práctico: publicar el evento <b>VentaRegistrada</b> en el broker
- * (tópico "eventos", detalle de la venta en JSON) para que lo consuma el Trends Service.
+ * Al final publica el evento <b>VentaRegistrada</b> en el broker (tópico "eventos", detalle
+ * de la venta en JSON), para que otros servicios como el Trends Service reaccionen
+ * (comunicación asincrónica).
  */
 @Service
 public class VentaServiceImpl implements VentaService {
@@ -31,15 +33,18 @@ public class VentaServiceImpl implements VentaService {
 	private final ProductoRepository productoRepository;
 	private final VentaRepository ventaRepository;
 	private final VentaMapper ventaMapper;
+	private final PublicadorDeEventos publicadorDeEventos; // interfaz: RabbitMQ o log, según config
 
 	public VentaServiceImpl(ComercioRepository comercioRepository,
 					   ProductoRepository productoRepository,
 					   VentaRepository ventaRepository,
-					   VentaMapper ventaMapper) {
+					   VentaMapper ventaMapper,
+					   PublicadorDeEventos publicadorDeEventos) {
 		this.comercioRepository = comercioRepository;
 		this.productoRepository = productoRepository;
 		this.ventaRepository = ventaRepository;
 		this.ventaMapper = ventaMapper;
+		this.publicadorDeEventos = publicadorDeEventos;
 	}
 
 	@Override
@@ -77,7 +82,10 @@ public class VentaServiceImpl implements VentaService {
 			throw new BusinessException(ex.getMessage());
 		}
 
-		// 6. Mapear a DTO de salida (VentaMapper): los totales los calcula la Venta (dominio)
+		// 6. Publicar el evento VentaRegistrada con el detalle completo de la venta en JSON
+		publicadorDeEventos.publicarVentaRegistrada(ventaMapper.toDetalle(venta));
+
+		// 7. Mapear a DTO de salida (VentaMapper): los totales los calcula la Venta (dominio)
 		return ventaMapper.toResponse(venta);
 	}
 }
