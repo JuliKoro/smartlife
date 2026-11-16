@@ -14,6 +14,7 @@ import org.springframework.web.context.WebApplicationContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -110,6 +111,27 @@ class SalesServiceApiIntegrationTest {
 				.content(requestBody))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.error").value("bad_request"));
+	}
+
+	@Test
+	void actualizarProductoConIdEnLaRuta_ok() throws Exception {
+		long productoId = crearProducto("Smart TV 50", 2, 100.0);
+		String requestBody = """
+			{
+			  "comercioId": 1,
+			  "tipoProductoId": 1,
+			  "precioBase": 120.0,
+			  "descripcion": "Smart TV 50 - Actualizado"
+			}
+			""";
+
+		mockMvc.perform(put("/sales-service/productos/{id}", productoId)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(requestBody))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(productoId))
+			.andExpect(jsonPath("$.tipoProductoDescripcion").value("Hogar"))
+			.andExpect(jsonPath("$.precioBase").value(120.0));
 	}
 
 	@Test

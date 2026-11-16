@@ -93,7 +93,7 @@
           }
         },
         {
-          "name": "Actualizar producto (PUT /sales-service/productos)",
+          "name": "Actualizar producto (PUT /sales-service/productos/{id})",
           "request": {
             "method": "PUT",
             "header": [
@@ -104,18 +104,20 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": {{productoId}},\n  \"comercioId\": 1,\n  \"tipoProductoId\": 1,\n  \"precioBase\": 120.0,\n  \"descripcion\": \"Smart TV 50 - Actualizado\"\n}"
+              "raw": "{\n  \"comercioId\": 1,\n  \"tipoProductoId\": 1,\n  \"precioBase\": 120.0,\n  \"descripcion\": \"Smart TV 50 - Actualizado\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/sales-service/productos",
+              "raw": "{{baseUrl}}/sales-service/productos/{{productoId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "sales-service",
-                "productos"
+                "productos",
+                "{{productoId}}"
               ]
-            }
+            },
+            "description": "El id del producto va en la ruta; el body solo trae los datos nuevos."
           }
         },
         {

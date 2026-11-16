@@ -28,7 +28,7 @@ public interface ProductoService {
 
 	ProductoResponse create(ProductoCreateRequest request);
 
-	ProductoResponse update(ProductoUpdateRequest request);
+	ProductoResponse update(Long id, ProductoUpdateRequest request);
 
 	void deleteById(Long id);
 

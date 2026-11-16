@@ -87,13 +87,14 @@ public class ProductoController {
 	}
 
 	/**
-	 * PUT /sales-service/productos → modificar un producto (el id viaja en el body).
-	 * Sigue la "API REST sugerida" del caso práctico (§4.5). El docente comentó que por
-	 * convención REST el id debería ir en la ruta: PUT /sales-service/productos/{id}.
+	 * PUT /sales-service/productos/{id} → modificar un producto.
+	 * La API sugerida del caso práctico (§4.5) proponía {@code PUT /sales-service/productos} con el
+	 * id en el body; se cambió siguiendo la observación del docente: por convención REST, el id
+	 * del recurso va en la ruta y el body solo trae los datos nuevos.
 	 */
-	@PutMapping
-	public ProductoResponse update(@RequestBody ProductoUpdateRequest request) {
-		return productoService.update(request);
+	@PutMapping("/{id}")
+	public ProductoResponse update(@PathVariable Long id, @RequestBody ProductoUpdateRequest request) {
+		return productoService.update(id, request);
 	}
 
 	/**

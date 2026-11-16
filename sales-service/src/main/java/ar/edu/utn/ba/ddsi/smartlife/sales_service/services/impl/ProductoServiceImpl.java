@@ -102,9 +102,9 @@ public class ProductoServiceImpl implements ProductoService {
 	 * tiene que pertenecer al comercio indicado.
 	 */
 	@Override
-	public ProductoResponse update(ProductoUpdateRequest request) {
+	public ProductoResponse update(Long id, ProductoUpdateRequest request) {
 		validateUpdateRequest(request);
-		Producto producto = getProductoOrThrow(request.id());
+		Producto producto = getProductoOrThrow(id); // el id llega por la ruta, no en el body
 		Comercio comercio = getComercioOrThrow(request.comercioId());
 		TipoProducto tipo = getTipoOrThrow(request.tipoProductoId());
 
@@ -155,7 +155,6 @@ public class ProductoServiceImpl implements ProductoService {
 
 	private void validateUpdateRequest(ProductoUpdateRequest request) {
 		if (request == null) throw new BusinessException("El body del producto es obligatorio");
-		if (request.id() == null) throw new BusinessException("El id del producto es obligatorio");
 		if (request.comercioId() == null) throw new BusinessException("El comercioId es obligatorio");
 		if (request.tipoProductoId() == null) throw new BusinessException("El tipoProductoId es obligatorio");
 		validateCommonFields(request.precioBase(), request.descripcion());
