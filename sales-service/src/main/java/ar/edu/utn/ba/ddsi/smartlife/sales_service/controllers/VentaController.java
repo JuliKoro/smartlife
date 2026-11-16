@@ -1,5 +1,6 @@
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.controllers;
 
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.api.ApiResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaCreateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.services.VentaService;
@@ -37,7 +38,7 @@ public class VentaController {
 	 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public VentaResponse create(@Valid @RequestBody VentaCreateRequest request) { // @Valid → Bean Validation
-		return ventaService.create(request);
+	public ApiResponse<VentaResponse> create(@Valid @RequestBody VentaCreateRequest request) { // @Valid → Bean Validation
+		return ApiResponse.ok(ventaService.create(request)); // respuesta estándar { success, data }
 	}
 }

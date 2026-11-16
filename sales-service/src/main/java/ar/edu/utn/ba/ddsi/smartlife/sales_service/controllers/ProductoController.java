@@ -1,5 +1,6 @@
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.controllers;
 
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.api.ApiResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.PrecioProductoResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoCreateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoResponse;
@@ -35,6 +36,10 @@ import java.util.List;
  *
  * Códigos de estado: si no se indica nada, una respuesta exitosa es 200 OK. Los
  * errores (404, 400, ...) no se manejan acá sino en el GlobalExceptionHandler.
+ *
+ * Todas las respuestas usan el formato estándar {@link ApiResponse}: el DTO va dentro de
+ * {@code data} ({@code ApiResponse.ok(dto)}). La excepción es el DELETE: con 204 No Content
+ * la respuesta no tiene body.
  */
 @RestController
 @RequestMapping("/sales-service/productos")
@@ -60,8 +65,8 @@ public class ProductoController {
 	 * Spring convierte la List de DTOs en un array JSON.
 	 */
 	@GetMapping
-	public List<ProductoResponse> getAll(@RequestParam(required = false) Long comercioId) {
-		return productoService.findAll(comercioId); // "le patea la pelota al service"
+	public ApiResponse<List<ProductoResponse>> getAll(@RequestParam(required = false) Long comercioId) {
+		return ApiResponse.ok(productoService.findAll(comercioId)); // "le patea la pelota al service"
 	}
 
 	/**
@@ -71,8 +76,8 @@ public class ProductoController {
 	 * Si no existe, el service lanza ResourceNotFoundException → 404.
 	 */
 	@GetMapping("/{id}")
-	public ProductoResponse getById(@PathVariable Long id) {
-		return productoService.findById(id);
+	public ApiResponse<ProductoResponse> getById(@PathVariable Long id) {
+		return ApiResponse.ok(productoService.findById(id));
 	}
 
 	/**
@@ -85,8 +90,8 @@ public class ProductoController {
 	 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ProductoResponse create(@Valid @RequestBody ProductoCreateRequest request) {
-		return productoService.create(request);
+	public ApiResponse<ProductoResponse> create(@Valid @RequestBody ProductoCreateRequest request) {
+		return ApiResponse.ok(productoService.create(request));
 	}
 
 	/**
@@ -96,8 +101,8 @@ public class ProductoController {
 	 * del recurso va en la ruta y el body solo trae los datos nuevos.
 	 */
 	@PutMapping("/{id}")
-	public ProductoResponse update(@PathVariable Long id, @Valid @RequestBody ProductoUpdateRequest request) {
-		return productoService.update(id, request);
+	public ApiResponse<ProductoResponse> update(@PathVariable Long id, @Valid @RequestBody ProductoUpdateRequest request) {
+		return ApiResponse.ok(productoService.update(id, request));
 	}
 
 	/**
@@ -116,7 +121,7 @@ public class ProductoController {
 	 * Devuelve un DTO específico que solo tiene lo relacionado con el precio.
 	 */
 	@GetMapping("/{id}/precio")
-	public PrecioProductoResponse getPrecio(@PathVariable Long id) {
-		return productoService.getPrecio(id);
+	public ApiResponse<PrecioProductoResponse> getPrecio(@PathVariable Long id) {
+		return ApiResponse.ok(productoService.getPrecio(id));
 	}
 }

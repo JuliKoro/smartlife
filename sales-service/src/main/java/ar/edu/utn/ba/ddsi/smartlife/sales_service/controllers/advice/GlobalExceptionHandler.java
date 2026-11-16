@@ -1,5 +1,6 @@
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.controllers.advice;
 
+import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.api.ApiResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.error.ErrorResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.BusinessException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ConflictException;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.time.Instant;
 import java.util.stream.Collectors;
 
 /**
@@ -41,21 +41,21 @@ public class GlobalExceptionHandler {
 
 	// Recurso inexistente (producto, comercio o tipo de producto) → 404 Not Found
 	@ExceptionHandler(ResourceNotFoundException.class)
-	public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleNotFound(ResourceNotFoundException ex) {
 		return build(HttpStatus.NOT_FOUND, "not_found", ex.getMessage());
 	}
 
 	// Validaciones o reglas de negocio que no se cumplen → 400 Bad Request.
 	// IllegalArgumentException es la que lanza el dominio (por ejemplo, ItemVenta con cantidad <= 0).
 	@ExceptionHandler({BusinessException.class, IllegalArgumentException.class})
-	public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleBadRequest(RuntimeException ex) {
 		return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
 	}
 
 	// Falló alguna validación declarativa del DTO (@NotNull, @Positive, ...) al usar @Valid → 400.
 	// Se arma un mensaje con cada campo inválido, por ejemplo: "precioBase: debe ser mayor a cero".
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
 		String detalle = ex.getBindingResult().getFieldErrors().stream()
 			.map(error -> error.getField() + ": " + error.getDefaultMessage())
 			.sorted()
@@ -65,13 +65,13 @@ public class GlobalExceptionHandler {
 
 	// El body no vino o no es un JSON válido para el DTO → 400
 	@ExceptionHandler(HttpMessageNotReadableException.class)
-	public ResponseEntity<ErrorResponse> handleBodyIlegible(HttpMessageNotReadableException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleBodyIlegible(HttpMessageNotReadableException ex) {
 		return build(HttpStatus.BAD_REQUEST, "bad_request", "El body es obligatorio y debe ser un JSON válido");
 	}
 
 	// Un parámetro de la ruta o del query no tiene el tipo esperado (ej.: /productos/abc) → 400
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
-	public ResponseEntity<ErrorResponse> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
 		return build(HttpStatus.BAD_REQUEST, "bad_request", "Valor inválido para el parámetro '" + ex.getName() + "'");
 	}
 
@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
 	// interfaz org.springframework.web.ErrorResponse (nombre completo porque se llama igual que
 	// nuestro DTO). Sin este handler caerían en el de Exception y saldrían como 500.
 	@ExceptionHandler({ServletException.class, ErrorResponseException.class})
-	public ResponseEntity<ErrorResponse> handleErrorDeSpring(Exception ex) {
+	public ResponseEntity<ApiResponse<Void>> handleErrorDeSpring(Exception ex) {
 		if (ex instanceof org.springframework.web.ErrorResponse errorDeSpring) {
 			HttpStatus status = HttpStatus.valueOf(errorDeSpring.getStatusCode().value());
 			return build(status, status.name().toLowerCase(), errorDeSpring.getBody().getDetail());
@@ -90,20 +90,20 @@ public class GlobalExceptionHandler {
 
 	// Conflicto con el estado actual del recurso → 409 Conflict (definida, todavía sin uso)
 	@ExceptionHandler(ConflictException.class)
-	public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleConflict(ConflictException ex) {
 		return build(HttpStatus.CONFLICT, "conflict", ex.getMessage());
 	}
 
 	// Red de seguridad: cualquier otra excepción → 500, sin exponer detalles internos al cliente
 	@ExceptionHandler(Exception.class)
-	public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+	public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception ex) {
 		return build(HttpStatus.INTERNAL_SERVER_ERROR, "internal_error", "Ocurrió un error interno");
 	}
 
-	// Arma la respuesta de error personalizada: código HTTP + DTO ErrorResponse en el body.
+	// Arma la respuesta de error: código HTTP + respuesta estándar con success = false.
 	// ResponseEntity es otra forma (además de @ResponseStatus) de elegir el código de estado.
-	private ResponseEntity<ErrorResponse> build(HttpStatus status, String error, String message) {
+	private ResponseEntity<ApiResponse<Void>> build(HttpStatus status, String code, String message) {
 		return ResponseEntity.status(status)
-			.body(new ErrorResponse(error, message, Instant.now()));
+			.body(ApiResponse.error(new ErrorResponse(code, message)));
 	}
 }

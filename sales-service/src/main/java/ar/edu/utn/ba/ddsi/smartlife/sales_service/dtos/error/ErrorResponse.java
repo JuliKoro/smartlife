@@ -1,16 +1,14 @@
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.error;
 
-import java.time.Instant;
-
 /**
- * DTO de <b>salida</b> para todos los errores. Lo arma el GlobalExceptionHandler.
+ * Detalle de un error. Viaja en el campo {@code error} de la respuesta estándar
+ * ({@link ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.api.ApiResponse}).
+ * Lo arma el GlobalExceptionHandler.
  *
- * Tener el mismo formato en todas las respuestas de error facilita a quien consume la API.
- * Ejemplo: {"error": "not_found", "message": "No se encontró producto con id 3", "timestamp": "..."}
+ * Ejemplo: {"code": "not_found", "message": "No se encontró producto con id 3"}
  */
 public record ErrorResponse(
-	String error,      // código corto del tipo de error (not_found, bad_request, ...)
-	String message,    // mensaje legible, viene de la excepción
-	Instant timestamp  // momento en que ocurrió
+	String code,     // código corto del tipo de error (not_found, bad_request, validation_error, ...)
+	String message   // mensaje legible, viene de la excepción
 ) {
 }

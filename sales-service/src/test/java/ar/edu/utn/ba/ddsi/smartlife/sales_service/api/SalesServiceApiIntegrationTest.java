@@ -46,22 +46,23 @@ class SalesServiceApiIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(requestBody))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.id").isNumber())
-			.andExpect(jsonPath("$.comercioId").value(1))
-			.andExpect(jsonPath("$.tipoProductoId").value(2))
-			.andExpect(jsonPath("$.tipoProductoDescripcion").value("Electrónico"))
+			.andExpect(jsonPath("$.success").value(true))
+			.andExpect(jsonPath("$.data.id").isNumber())
+			.andExpect(jsonPath("$.data.comercioId").value(1))
+			.andExpect(jsonPath("$.data.tipoProductoId").value(2))
+			.andExpect(jsonPath("$.data.tipoProductoDescripcion").value("Electrónico"))
 			.andReturn();
 
 		String productoBody = altaProducto.getResponse().getContentAsString();
-		Number productoIdNumero = JsonPath.read(productoBody, "$.id");
+		Number productoIdNumero = JsonPath.read(productoBody, "$.data.id");
 		long productoId = productoIdNumero.longValue();
 
 		mockMvc.perform(get("/sales-service/productos/{id}/precio", productoId))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.productoId").value(productoId))
-			.andExpect(jsonPath("$.precioBase").value(100.0))
-			.andExpect(jsonPath("$.impuestos").value(87.0))
-			.andExpect(jsonPath("$.precioFinal").value(187.0));
+			.andExpect(jsonPath("$.data.productoId").value(productoId))
+			.andExpect(jsonPath("$.data.precioBase").value(100.0))
+			.andExpect(jsonPath("$.data.impuestos").value(87.0))
+			.andExpect(jsonPath("$.data.precioFinal").value(187.0));
 	}
 
 	@Test
@@ -83,14 +84,14 @@ class SalesServiceApiIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(requestBody))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.id").isNumber())
-			.andExpect(jsonPath("$.comercioId").value(1))
+			.andExpect(jsonPath("$.data.id").isNumber())
+			.andExpect(jsonPath("$.data.comercioId").value(1))
 			.andReturn();
 
 		String ventaBody = ventaResult.getResponse().getContentAsString();
-		double totalPrecioBase = JsonPath.read(ventaBody, "$.totalPrecioBase");
-		double totalImpuestos = JsonPath.read(ventaBody, "$.totalImpuestos");
-		double totalFinal = JsonPath.read(ventaBody, "$.totalFinal");
+		double totalPrecioBase = JsonPath.read(ventaBody, "$.data.totalPrecioBase");
+		double totalImpuestos = JsonPath.read(ventaBody, "$.data.totalImpuestos");
+		double totalFinal = JsonPath.read(ventaBody, "$.data.totalFinal");
 
 		assertEquals(400.0, totalPrecioBase, 0.01);
 		assertEquals(187.15, totalImpuestos, 0.01);
@@ -110,8 +111,9 @@ class SalesServiceApiIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(requestBody))
 			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.error").value("validation_error"))
-			.andExpect(jsonPath("$.message").value("items: la venta debe incluir al menos un item"));
+			.andExpect(jsonPath("$.success").value(false))
+			.andExpect(jsonPath("$.error.code").value("validation_error"))
+			.andExpect(jsonPath("$.error.message").value("items: la venta debe incluir al menos un item"));
 	}
 
 	@Test
@@ -130,9 +132,9 @@ class SalesServiceApiIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(requestBody))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.id").value(productoId))
-			.andExpect(jsonPath("$.tipoProductoDescripcion").value("Hogar"))
-			.andExpect(jsonPath("$.precioBase").value(120.0));
+			.andExpect(jsonPath("$.data.id").value(productoId))
+			.andExpect(jsonPath("$.data.tipoProductoDescripcion").value("Hogar"))
+			.andExpect(jsonPath("$.data.precioBase").value(120.0));
 	}
 
 	@Test
@@ -141,13 +143,16 @@ class SalesServiceApiIntegrationTest {
 
 		mockMvc.perform(get("/sales-service/productos").param("comercioId", "1"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$[?(@.id == %d)].comercioId".formatted(productoId)).value(1));
+			.andExpect(jsonPath("$.data[?(@.id == %d)].comercioId".formatted(productoId)).value(1));
 	}
 
 	@Test
 	void listarProductosDeComercioInexistente_notFound() throws Exception {
 		mockMvc.perform(get("/sales-service/productos").param("comercioId", "999"))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.success").value(false))
+			.andExpect(jsonPath("$.error.code").value("not_found"))
+			.andExpect(jsonPath("$.error.message").value("No se encontró comercio con id 999"));
 	}
 
 	@Test
@@ -164,8 +169,9 @@ class SalesServiceApiIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(requestBody))
 			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.error").value("validation_error"))
-			.andExpect(jsonPath("$.message").value(
+			.andExpect(jsonPath("$.success").value(false))
+			.andExpect(jsonPath("$.error.code").value("validation_error"))
+			.andExpect(jsonPath("$.error.message").value(
 				"comercioId: es obligatorio; descripcion: es obligatoria; precioBase: debe ser mayor a cero"));
 	}
 
@@ -192,7 +198,7 @@ class SalesServiceApiIntegrationTest {
 			.andReturn();
 
 		String productoBody = result.getResponse().getContentAsString();
-		Number productoId = JsonPath.read(productoBody, "$.id");
+		Number productoId = JsonPath.read(productoBody, "$.data.id");
 		return productoId.longValue();
 	}
 }
