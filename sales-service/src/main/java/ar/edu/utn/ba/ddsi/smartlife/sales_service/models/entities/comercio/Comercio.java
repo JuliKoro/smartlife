@@ -37,8 +37,23 @@ public class Comercio {
         this.ventas = new ArrayList<>();
 	}
 
+    // Agrega los productos y deja a cada uno apuntando a este comercio (relación bidireccional)
     public void agregarProducto(Producto ... productos) {
-        Collections.addAll(this.productos, productos);
+        for (Producto producto : productos) {
+            producto.setComercio(this);
+            this.productos.add(producto);
+        }
+    }
+
+    // Quita el producto y rompe la referencia en las dos puntas
+    public void quitarProducto(Producto producto) {
+        if (this.productos.remove(producto)) {
+            producto.setComercio(null);
+        }
+    }
+
+    public boolean vende(Producto producto) {
+        return this.productos.contains(producto);
     }
 
     public void agregarObservadores(ObservadorVenta ... observadores) {

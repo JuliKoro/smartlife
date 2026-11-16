@@ -51,7 +51,7 @@ public class VentaServiceImpl implements VentaService {
 		for (ItemVentaRequest itemRequest : request.items()) {
 			Producto producto = productoRepository.findById(itemRequest.productoId())
 				.orElseThrow(() -> new ResourceNotFoundException("No se encontró producto con id " + itemRequest.productoId()));
-			if (!comercio.getProductos().contains(producto)) {
+			if (!comercio.vende(producto)) {
 				throw new BusinessException("Todos los productos de la venta deben pertenecer al comercio indicado");
 			}
 			venta.agregarItem(new ItemVenta(producto, itemRequest.cantidad()));

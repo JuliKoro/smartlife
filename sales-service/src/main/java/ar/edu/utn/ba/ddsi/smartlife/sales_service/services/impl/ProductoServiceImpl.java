@@ -77,7 +77,7 @@ public class ProductoServiceImpl implements ProductoService {
 		// 2. Recuperar los objetos de dominio a partir de los IDs que llegaron en el request
 		Comercio comercio = getComercioOrThrow(request.comercioId());
 		TipoProducto tipo = getTipoOrThrow(request.tipoProductoId()); // "Hogar" o "Electrónico" son instancias
-		// id = null: el ID lo genera el repositorio al guardar. Se usa el @AllArgsConstructor de Lombok.
+		// id = null: el ID lo genera el repositorio al guardar. El comercio se asigna al agregarlo.
 		Producto producto = new Producto(null, tipo, request.precioBase(), request.descripcion().trim());
 		// 3. Delegar en el dominio: asociar el producto al comercio (antes de guardar)
 		comercio.agregarProducto(producto);
@@ -98,7 +98,7 @@ public class ProductoServiceImpl implements ProductoService {
 		Comercio comercio = getComercioOrThrow(request.comercioId());
 		TipoProducto tipo = getTipoOrThrow(request.tipoProductoId());
 
-		if (!comercio.getProductos().contains(producto)) {
+		if (!comercio.vende(producto)) {
 			throw new BusinessException("El producto no pertenece al comercio indicado");
 		}
 
@@ -115,8 +115,8 @@ public class ProductoServiceImpl implements ProductoService {
 	@Override
 	public void deleteById(Long id) {
 		Producto producto = getProductoOrThrow(id);
-		Comercio comercio = findComercioOwner(producto);
-		comercio.getProductos().remove(producto);
+		// El producto conoce a su comercio: ya no hace falta buscarlo entre todos los comercios
+		producto.getComercio().quitarProducto(producto);
 		productoRepository.delete(producto);
 	}
 
@@ -138,8 +138,7 @@ public class ProductoServiceImpl implements ProductoService {
 	// ---------------------------------------------------------------------------------
 
 	private ProductoResponse toResponse(Producto producto) {
-		Comercio comercio = findComercioOwner(producto);
-		return toResponse(producto, comercio);
+		return toResponse(producto, producto.getComercio());
 	}
 
 	private ProductoResponse toResponse(Producto producto, Comercio comercio) {
@@ -151,15 +150,6 @@ public class ProductoServiceImpl implements ProductoService {
 			producto.getPrecioBase(),
 			producto.getDescripcion()
 		);
-	}
-
-	// Busca a qué comercio pertenece un producto recorriendo TODOS los comercios.
-	// Funciona con pocos datos en memoria; con persistencia real se resolvería con una consulta.
-	private Comercio findComercioOwner(Producto producto) {
-		return comercioRepository.findAll().stream()
-			.filter(c -> c.getProductos().contains(producto))
-			.findFirst()
-			.orElseThrow(() -> new ResourceNotFoundException("No se encontró comercio para el producto " + producto.getId()));
 	}
 
 	// ---------------------------------------------------------------------------------
