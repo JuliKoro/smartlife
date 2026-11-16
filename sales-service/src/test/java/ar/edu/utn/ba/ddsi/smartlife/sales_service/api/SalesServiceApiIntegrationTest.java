@@ -110,7 +110,8 @@ class SalesServiceApiIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(requestBody))
 			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.error").value("bad_request"));
+			.andExpect(jsonPath("$.error").value("validation_error"))
+			.andExpect(jsonPath("$.message").value("items: la venta debe incluir al menos un item"));
 	}
 
 	@Test
@@ -146,6 +147,31 @@ class SalesServiceApiIntegrationTest {
 	@Test
 	void listarProductosDeComercioInexistente_notFound() throws Exception {
 		mockMvc.perform(get("/sales-service/productos").param("comercioId", "999"))
+			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void altaProductoInvalido_badRequestConDetallePorCampo() throws Exception {
+		String requestBody = """
+			{
+			  "tipoProductoId": 2,
+			  "precioBase": -5,
+			  "descripcion": "  "
+			}
+			""";
+
+		mockMvc.perform(post("/sales-service/productos")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(requestBody))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.error").value("validation_error"))
+			.andExpect(jsonPath("$.message").value(
+				"comercioId: es obligatorio; descripcion: es obligatoria; precioBase: debe ser mayor a cero"));
+	}
+
+	@Test
+	void rutaInexistente_notFound() throws Exception {
+		mockMvc.perform(get("/sales-service/no-existe"))
 			.andExpect(status().isNotFound());
 	}
 

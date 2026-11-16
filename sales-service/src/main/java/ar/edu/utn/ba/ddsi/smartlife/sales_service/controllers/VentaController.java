@@ -3,6 +3,7 @@ package ar.edu.utn.ba.ddsi.smartlife.sales_service.controllers;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaCreateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.venta.VentaResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.services.VentaService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,7 +37,7 @@ public class VentaController {
 	 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public VentaResponse create(@RequestBody VentaCreateRequest request) {
+	public VentaResponse create(@Valid @RequestBody VentaCreateRequest request) { // @Valid → Bean Validation
 		return ventaService.create(request);
 	}
 }

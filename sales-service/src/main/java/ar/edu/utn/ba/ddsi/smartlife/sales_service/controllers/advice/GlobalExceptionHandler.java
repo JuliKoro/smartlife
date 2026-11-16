@@ -5,11 +5,17 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.BusinessException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ConflictException;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.exceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
+import jakarta.servlet.ServletException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
+import java.util.stream.Collectors;
 
 /**
  * Manejador global de excepciones.
@@ -44,6 +50,42 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({BusinessException.class, IllegalArgumentException.class})
 	public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex) {
 		return build(HttpStatus.BAD_REQUEST, "bad_request", ex.getMessage());
+	}
+
+	// Falló alguna validación declarativa del DTO (@NotNull, @Positive, ...) al usar @Valid → 400.
+	// Se arma un mensaje con cada campo inválido, por ejemplo: "precioBase: debe ser mayor a cero".
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
+		String detalle = ex.getBindingResult().getFieldErrors().stream()
+			.map(error -> error.getField() + ": " + error.getDefaultMessage())
+			.sorted()
+			.collect(Collectors.joining("; "));
+		return build(HttpStatus.BAD_REQUEST, "validation_error", detalle);
+	}
+
+	// El body no vino o no es un JSON válido para el DTO → 400
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ErrorResponse> handleBodyIlegible(HttpMessageNotReadableException ex) {
+		return build(HttpStatus.BAD_REQUEST, "bad_request", "El body es obligatorio y debe ser un JSON válido");
+	}
+
+	// Un parámetro de la ruta o del query no tiene el tipo esperado (ej.: /productos/abc) → 400
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ErrorResponse> handleTipoInvalido(MethodArgumentTypeMismatchException ex) {
+		return build(HttpStatus.BAD_REQUEST, "bad_request", "Valor inválido para el parámetro '" + ex.getName() + "'");
+	}
+
+	// Excepciones propias de Spring MVC que ya traen su código HTTP: ruta inexistente (404),
+	// verbo no soportado (405), parámetro obligatorio faltante (400), etc. Todas implementan la
+	// interfaz org.springframework.web.ErrorResponse (nombre completo porque se llama igual que
+	// nuestro DTO). Sin este handler caerían en el de Exception y saldrían como 500.
+	@ExceptionHandler({ServletException.class, ErrorResponseException.class})
+	public ResponseEntity<ErrorResponse> handleErrorDeSpring(Exception ex) {
+		if (ex instanceof org.springframework.web.ErrorResponse errorDeSpring) {
+			HttpStatus status = HttpStatus.valueOf(errorDeSpring.getStatusCode().value());
+			return build(status, status.name().toLowerCase(), errorDeSpring.getBody().getDetail());
+		}
+		return handleUnexpected(ex);
 	}
 
 	// Conflicto con el estado actual del recurso → 409 Conflict (definida, todavía sin uso)

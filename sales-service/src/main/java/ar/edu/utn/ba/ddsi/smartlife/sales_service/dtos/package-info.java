@@ -23,6 +23,9 @@
  *       "para que no sea una ensalada".</li>
  *   <li>Se escriben como {@code record}: objetos inmutables (value objects). Si no
  *       se entiende el record, un DTO puede ser una clase común con getters.</li>
+ *   <li>Los DTOs de entrada declaran sus validaciones con <b>Bean Validation</b>
+ *       ({@code @NotNull}, {@code @NotBlank}, {@code @Positive}, ...). El controller las
+ *       dispara con {@code @Valid} y los services ya reciben datos con formato válido.</li>
  * </ul>
  */
 package ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos;

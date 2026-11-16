@@ -44,8 +44,8 @@ public class VentaServiceImpl implements VentaService {
 
 	@Override
 	public VentaResponse create(VentaCreateRequest request) {
-		// 1. Validar el DTO (comercio, al menos un item, cada item con producto y cantidad > 0)
-		validateRequest(request);
+		// 1. Validar: el formato del DTO (comercio, al menos un item, cantidad > 0) ya lo validó
+		//    Bean Validation en el controller. Acá quedan las reglas que dependen de los datos.
 		// 2. Recuperar el comercio por ID (404 si no existe)
 		Comercio comercio = comercioRepository.findById(request.comercioId())
 			.orElseThrow(() -> new ResourceNotFoundException("No se encontró comercio con id " + request.comercioId()));
@@ -74,16 +74,5 @@ public class VentaServiceImpl implements VentaService {
 
 		// 6. Mapear a DTO de salida (VentaMapper): los totales los calcula la Venta (dominio)
 		return ventaMapper.toResponse(venta, comercio);
-	}
-
-	// Validaciones manuales del request; cualquier error → BusinessException → 400
-	private void validateRequest(VentaCreateRequest request) {
-		if (request == null) throw new BusinessException("El body de la venta es obligatorio");
-		if (request.comercioId() == null) throw new BusinessException("El comercioId es obligatorio");
-		if (request.items() == null || request.items().isEmpty()) throw new BusinessException("La venta debe incluir al menos un item");
-		for (ItemVentaRequest item : request.items()) {
-			if (item.productoId() == null) throw new BusinessException("Cada item debe incluir productoId");
-			if (item.cantidad() <= 0) throw new BusinessException("La cantidad de cada item debe ser mayor a cero");
-		}
 	}
 }

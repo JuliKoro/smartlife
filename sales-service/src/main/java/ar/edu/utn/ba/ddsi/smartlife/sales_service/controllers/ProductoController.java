@@ -5,6 +5,7 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoCreateRe
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoResponse;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoUpdateRequest;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.services.ProductoService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -78,11 +79,13 @@ public class ProductoController {
 	 * POST /sales-service/productos → alta de producto.
 	 * {@code @RequestBody}: Spring deserializa el JSON del body a una instancia del DTO.
 	 * Los nombres de los campos del JSON tienen que coincidir con los del record.
+	 * {@code @Valid}: dispara las validaciones declaradas en el DTO (Bean Validation). Si alguna
+	 * falla, el método ni se ejecuta y se responde 400 con el detalle de los campos inválidos.
 	 * {@code @ResponseStatus(CREATED)}: si todo sale bien responde 201 en vez de 200.
 	 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ProductoResponse create(@RequestBody ProductoCreateRequest request) {
+	public ProductoResponse create(@Valid @RequestBody ProductoCreateRequest request) {
 		return productoService.create(request);
 	}
 
@@ -93,7 +96,7 @@ public class ProductoController {
 	 * del recurso va en la ruta y el body solo trae los datos nuevos.
 	 */
 	@PutMapping("/{id}")
-	public ProductoResponse update(@PathVariable Long id, @RequestBody ProductoUpdateRequest request) {
+	public ProductoResponse update(@PathVariable Long id, @Valid @RequestBody ProductoUpdateRequest request) {
 		return productoService.update(id, request);
 	}
 

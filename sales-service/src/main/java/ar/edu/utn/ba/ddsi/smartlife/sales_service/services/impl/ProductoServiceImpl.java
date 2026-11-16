@@ -82,8 +82,8 @@ public class ProductoServiceImpl implements ProductoService {
 	 */
 	@Override
 	public ProductoResponse create(ProductoCreateRequest request) {
-		// 1. Validar el DTO de entrada antes de crear nada
-		validateCreateRequest(request);
+		// 1. Validar: el formato del DTO (obligatorios, precio > 0, ...) ya lo validó Bean Validation
+		//    en el controller con @Valid. Acá solo quedan las reglas que necesitan consultar datos.
 		// 2. Recuperar los objetos de dominio a partir de los IDs que llegaron en el request
 		Comercio comercio = getComercioOrThrow(request.comercioId());
 		TipoProducto tipo = getTipoOrThrow(request.tipoProductoId()); // "Hogar" o "Electrónico" son instancias
@@ -103,7 +103,6 @@ public class ProductoServiceImpl implements ProductoService {
 	 */
 	@Override
 	public ProductoResponse update(Long id, ProductoUpdateRequest request) {
-		validateUpdateRequest(request);
 		Producto producto = getProductoOrThrow(id); // el id llega por la ruta, no en el body
 		Comercio comercio = getComercioOrThrow(request.comercioId());
 		TipoProducto tipo = getTipoOrThrow(request.tipoProductoId());
@@ -138,32 +137,6 @@ public class ProductoServiceImpl implements ProductoService {
 	@Override
 	public PrecioProductoResponse getPrecio(Long id) {
 		return productoMapper.toPrecioResponse(getProductoOrThrow(id));
-	}
-
-	// ---------------------------------------------------------------------------------
-	// VALIDACIONES: hechas "a mano" en el service. Si algo falla se lanza BusinessException,
-	// que el GlobalExceptionHandler traduce a 400. También se podrían delegar en el DTO con
-	// Bean Validation (@NotNull, @Positive + @Valid), pero en clase se evitó sumar más "magia".
-	// ---------------------------------------------------------------------------------
-
-	private void validateCreateRequest(ProductoCreateRequest request) {
-		if (request == null) throw new BusinessException("El body del producto es obligatorio");
-		if (request.comercioId() == null) throw new BusinessException("El comercioId es obligatorio");
-		if (request.tipoProductoId() == null) throw new BusinessException("El tipoProductoId es obligatorio");
-		validateCommonFields(request.precioBase(), request.descripcion());
-	}
-
-	private void validateUpdateRequest(ProductoUpdateRequest request) {
-		if (request == null) throw new BusinessException("El body del producto es obligatorio");
-		if (request.comercioId() == null) throw new BusinessException("El comercioId es obligatorio");
-		if (request.tipoProductoId() == null) throw new BusinessException("El tipoProductoId es obligatorio");
-		validateCommonFields(request.precioBase(), request.descripcion());
-	}
-
-	// Validaciones compartidas entre alta y modificación
-	private void validateCommonFields(double precioBase, String descripcion) {
-		if (descripcion == null || descripcion.isBlank()) throw new BusinessException("La descripcion del producto es obligatoria");
-		if (precioBase <= 0) throw new BusinessException("El precio base debe ser mayor a cero");
 	}
 
 	// ---------------------------------------------------------------------------------
