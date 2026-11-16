@@ -8,6 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación en memoria de ComercioRepository ({@code @Repository} → bean de Spring).
+ *
+ * A diferencia de los otros repositorios, no usa GeneradorIdSecuencial: el id del comercio
+ * viene dado (lo fija el seeder), porque el comercio podría gestionarse en otro servicio.
+ */
 @Repository
 public class InMemoryComercioRepository implements ComercioRepository {
 

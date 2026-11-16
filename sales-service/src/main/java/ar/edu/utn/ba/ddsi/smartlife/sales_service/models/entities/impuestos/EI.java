@@ -4,6 +4,11 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.productos.Prod
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * EI = precioBase / 4 + 0.3 * GananciasImpositivasEI (GananciasImpositivasEI = 3.5).
+ * Se aplica a los productos de Hogar. Los coeficientes son {@code static} con setter
+ * porque pueden cambiar en el futuro.
+ */
 public class EI implements Impuesto {
 
 	@Getter

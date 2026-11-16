@@ -15,6 +15,14 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.repositories.VentaRepository;
 import ar.edu.utn.ba.ddsi.smartlife.sales_service.services.VentaService;
 import org.springframework.stereotype.Service;
 
+/**
+ * Orquesta el caso de uso "Registrar ventas". En clase no se recorrió en detalle; el
+ * docente pidió revisarlo como ejercicio. Sigue el mismo esquema que ProductoServiceImpl
+ * ({@code @Service}, repositorios inyectados por constructor, DTOs de entrada y salida).
+ *
+ * Pendiente según el caso práctico: publicar el evento <b>VentaRegistrada</b> en el broker
+ * (tópico "eventos", detalle de la venta en JSON) para que lo consuma el Trends Service.
+ */
 @Service
 public class VentaServiceImpl implements VentaService {
 
@@ -32,11 +40,14 @@ public class VentaServiceImpl implements VentaService {
 
 	@Override
 	public VentaResponse create(VentaCreateRequest request) {
+		// 1. Validar el DTO (comercio, al menos un item, cada item con producto y cantidad > 0)
 		validateRequest(request);
+		// 2. Recuperar el comercio por ID (404 si no existe)
 		Comercio comercio = comercioRepository.findById(request.comercioId())
 			.orElseThrow(() -> new ResourceNotFoundException("No se encontró comercio con id " + request.comercioId()));
 
-		Venta venta = new Venta(null);
+		// 3. Armar la venta en el dominio: un ItemVenta por cada item del request
+		Venta venta = new Venta(null); // id null → lo asigna el repositorio
 		for (ItemVentaRequest itemRequest : request.items()) {
 			Producto producto = productoRepository.findById(itemRequest.productoId())
 				.orElseThrow(() -> new ResourceNotFoundException("No se encontró producto con id " + itemRequest.productoId()));
@@ -46,13 +57,18 @@ public class VentaServiceImpl implements VentaService {
 			venta.agregarItem(new ItemVenta(producto, itemRequest.cantidad()));
 		}
 
+		// 4. Delegar en el dominio: el comercio registra la venta y notifica a sus observadores
+		//    (patrón Observer: el service no sabe quiénes son los interesados).
+		//    El dominio lanza IllegalArgumentException; acá se traduce a una excepción de negocio (400).
 		try {
 			comercio.agregarVenta(venta);
 		} catch (IllegalArgumentException ex) {
 			throw new BusinessException(ex.getMessage());
 		}
+		// 5. Persistir
 		ventaRepository.save(venta);
 
+		// 6. Mapear a DTO de salida: los totales los calcula la Venta (dominio)
 		return new VentaResponse(
 			venta.getId(),
 			comercio.getId(),
@@ -63,6 +79,7 @@ public class VentaServiceImpl implements VentaService {
 		);
 	}
 
+	// Validaciones manuales del request; cualquier error → BusinessException → 400
 	private void validateRequest(VentaCreateRequest request) {
 		if (request == null) throw new BusinessException("El body de la venta es obligatorio");
 		if (request.comercioId() == null) throw new BusinessException("El comercioId es obligatorio");

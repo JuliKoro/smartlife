@@ -10,6 +10,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Comercio adherido a SmartLife que vende productos y registra ventas.
+ *
+ * Decisión de diseño: se modela lo mínimo necesario (un {@code id}), porque los comercios
+ * podrían gestionarse en otro servicio no especificado en el enunciado.
+ *
+ * Es el <b>sujeto</b> del patrón Observer: conoce a sus interesados solo a través de la
+ * interfaz {@link ObservadorVenta}, no a SFFA ni SVIBAA directamente. Así un interesado nuevo
+ * no obliga a modificar esta clase (bajo acoplamiento, Open/Closed).
+ *
+ * {@code @Getter} (Lombok) genera los getters en tiempo de compilación.
+ */
 @Getter
 public class Comercio {
 
@@ -33,6 +45,9 @@ public class Comercio {
         Collections.addAll(this.observadores, observadores);
     }
 
+    // Regla de negocio: un comercio solo puede registrar ventas de productos que vende.
+    // Si se cumple, guarda la venta y notifica a todos los observadores (patrón Observer).
+    // El service que llama a este método no sabe quiénes son los interesados.
     public void agregarVenta(Venta venta) {
         if(!sonTodosProductosPropios(venta.getItems().stream().map(ItemVenta::getProducto).toList())) {
             throw new IllegalArgumentException("El comercio no puede registrar ventas de productos que no vende");

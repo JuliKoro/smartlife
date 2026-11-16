@@ -4,6 +4,11 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.productos.Prod
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * EO = 0.5 * precioBase + 4 * GananciasImpositivasEO (GananciasImpositivasEO = 4).
+ * Se aplica a los productos Electrónicos. Los coeficientes son {@code static} con setter
+ * porque pueden cambiar en el futuro.
+ */
 public class EO implements Impuesto {
 
 	@Getter

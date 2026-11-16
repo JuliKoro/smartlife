@@ -7,6 +7,18 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.dtos.producto.ProductoUpdateRe
 
 import java.util.List;
 
+/**
+ * Contrato de los casos de uso de productos.
+ *
+ * Es una interfaz para que el controller dependa solo de estas firmas y no de la clase
+ * concreta ({@code ProductoServiceImpl}). Si mañana hace falta otra implementación con
+ * reglas distintas, se crea otra clase que implemente esta interfaz y el controller no cambia.
+ *
+ * Cada método sale del enunciado: "los comercios deben poder dar de alta (create),
+ * modificar (update), eliminar (deleteById) y listar (findAll) todos los productos que
+ * venden" y "consultar los precios finales" (getPrecio).
+ * Recibe y devuelve DTOs, nunca entidades de dominio.
+ */
 public interface ProductoService {
 
 	List<ProductoResponse> findAll();

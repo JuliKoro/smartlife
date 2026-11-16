@@ -8,6 +8,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Venta registrada por un comercio. Puede involucrar uno o varios productos, cada uno en un
+ * {@link ItemVenta}.
+ *
+ * Los totales se calculan sumando los de cada item. En la Clase 04 el id pasó de {@code long}
+ * final a {@code Long} con setter: la venta se crea con id null y el repositorio se lo asigna
+ * al guardarla.
+ */
 @Getter
 public class Venta {
 

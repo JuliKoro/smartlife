@@ -5,6 +5,9 @@ import ar.edu.utn.ba.ddsi.smartlife.sales_service.models.entities.venta.Venta;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Contrato de persistencia de ventas. Ver ProductoRepository para la explicación general.
+ */
 public interface VentaRepository {
 
 	List<Venta> findAll();

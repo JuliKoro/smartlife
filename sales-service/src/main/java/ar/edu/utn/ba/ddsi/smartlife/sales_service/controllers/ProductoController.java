@@ -18,43 +18,95 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * Expone los endpoints de los casos de uso "Gestionar productos" y
+ * "Consultar precio de productos".
+ *
+ * <ul>
+ *   <li>{@code @RestController}: le dice a Spring Boot que esta clase es un controller
+ *       de tipo REST y que tiene que instanciarla. Además, todo lo que devuelvan sus
+ *       métodos se serializa automáticamente a JSON en el body de la respuesta HTTP.</li>
+ *   <li>{@code @RequestMapping}: define la ruta "padre". Todos los endpoints de esta
+ *       clase empiezan con {@code /sales-service/productos}. Sin esto habría que repetir
+ *       la ruta completa en cada método.</li>
+ * </ul>
+ *
+ * Códigos de estado: si no se indica nada, una respuesta exitosa es 200 OK. Los
+ * errores (404, 400, ...) no se manejan acá sino en el GlobalExceptionHandler.
+ */
 @RestController
 @RequestMapping("/sales-service/productos")
 public class ProductoController {
 
+	// El controller conoce la INTERFAZ del service, no la clase concreta.
+	// En tiempo de ejecución Spring le inyecta la implementación (ProductoServiceImpl).
 	private final ProductoService productoService;
 
+	// Inyección de dependencias por constructor: este constructor lo llama Spring, no nosotros.
+	// Debe haber una sola implementación de ProductoService anotada como bean; si hubiera
+	// varias, Spring no sabría cuál elegir (se resuelve con "profiles", tema más avanzado).
 	public ProductoController(ProductoService productoService) {
 		this.productoService = productoService;
 	}
 
+	/**
+	 * GET /sales-service/productos → listar todos los productos (200 OK).
+	 * {@code @GetMapping} sin ruta: toma la del {@code @RequestMapping} de la clase.
+	 * Spring convierte la List de DTOs en un array JSON.
+	 */
 	@GetMapping
 	public List<ProductoResponse> getAll() {
-		return productoService.findAll();
+		return productoService.findAll(); // "le patea la pelota al service"
 	}
 
+	/**
+	 * GET /sales-service/productos/{id} → consultar un producto. Ejemplo: /sales-service/productos/1
+	 * {@code @PathVariable}: toma el pedazo variable {id} de la ruta y lo pasa como parámetro.
+	 * Matchea por nombre; si el parámetro se llamara distinto: {@code @PathVariable("id") Long identificador}.
+	 * Si no existe, el service lanza ResourceNotFoundException → 404.
+	 */
 	@GetMapping("/{id}")
 	public ProductoResponse getById(@PathVariable Long id) {
 		return productoService.findById(id);
 	}
 
+	/**
+	 * POST /sales-service/productos → alta de producto.
+	 * {@code @RequestBody}: Spring deserializa el JSON del body a una instancia del DTO.
+	 * Los nombres de los campos del JSON tienen que coincidir con los del record.
+	 * {@code @ResponseStatus(CREATED)}: si todo sale bien responde 201 en vez de 200.
+	 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ProductoResponse create(@RequestBody ProductoCreateRequest request) {
 		return productoService.create(request);
 	}
 
+	/**
+	 * PUT /sales-service/productos → modificar un producto (el id viaja en el body).
+	 * Sigue la "API REST sugerida" del caso práctico (§4.5). El docente comentó que por
+	 * convención REST el id debería ir en la ruta: PUT /sales-service/productos/{id}.
+	 */
 	@PutMapping
 	public ProductoResponse update(@RequestBody ProductoUpdateRequest request) {
 		return productoService.update(request);
 	}
 
+	/**
+	 * DELETE /sales-service/productos/{id} → eliminar un producto.
+	 * Responde 204 No Content porque no hay nada que devolver en el body.
+	 * No figura en la API sugerida, pero lo pide el CU "Gestionar productos".
+	 */
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		productoService.deleteById(id);
 	}
 
+	/**
+	 * GET /sales-service/productos/{id}/precio → precio base, total de impuestos y precio final.
+	 * Devuelve un DTO específico que solo tiene lo relacionado con el precio.
+	 */
 	@GetMapping("/{id}/precio")
 	public PrecioProductoResponse getPrecio(@PathVariable Long id) {
 		return productoService.getPrecio(id);

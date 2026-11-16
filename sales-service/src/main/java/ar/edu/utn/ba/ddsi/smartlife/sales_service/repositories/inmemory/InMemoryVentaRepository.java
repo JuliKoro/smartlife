@@ -9,6 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación en memoria de VentaRepository ({@code @Repository} → bean de Spring).
+ * Mismo funcionamiento que InMemoryProductoRepository.
+ */
 @Repository
 public class InMemoryVentaRepository implements VentaRepository {
 

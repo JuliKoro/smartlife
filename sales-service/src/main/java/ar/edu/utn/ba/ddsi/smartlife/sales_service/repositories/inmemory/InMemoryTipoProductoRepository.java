@@ -9,6 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación en memoria de TipoProductoRepository ({@code @Repository} → bean de Spring).
+ * Mismo funcionamiento que InMemoryProductoRepository.
+ */
 @Repository
 public class InMemoryTipoProductoRepository implements TipoProductoRepository {
 
