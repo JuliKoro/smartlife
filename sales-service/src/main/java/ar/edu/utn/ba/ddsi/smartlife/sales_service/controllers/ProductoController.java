@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -51,12 +52,15 @@ public class ProductoController {
 
 	/**
 	 * GET /sales-service/productos → listar todos los productos (200 OK).
+	 * GET /sales-service/productos?comercioId=1 → solo los productos que vende el comercio 1.
 	 * {@code @GetMapping} sin ruta: toma la del {@code @RequestMapping} de la clase.
+	 * {@code @RequestParam}: lee un <b>query param</b> (lo que va después del "?"), a diferencia
+	 * de {@code @PathVariable}, que lee una parte de la ruta. {@code required = false} lo hace opcional.
 	 * Spring convierte la List de DTOs en un array JSON.
 	 */
 	@GetMapping
-	public List<ProductoResponse> getAll() {
-		return productoService.findAll(); // "le patea la pelota al service"
+	public List<ProductoResponse> getAll(@RequestParam(required = false) Long comercioId) {
+		return productoService.findAll(comercioId); // "le patea la pelota al service"
 	}
 
 	/**

@@ -112,6 +112,21 @@ class SalesServiceApiIntegrationTest {
 			.andExpect(jsonPath("$.error").value("bad_request"));
 	}
 
+	@Test
+	void listarProductosDeUnComercio_ok() throws Exception {
+		long productoId = crearProducto("Smart TV 50", 2, 100.0);
+
+		mockMvc.perform(get("/sales-service/productos").param("comercioId", "1"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[?(@.id == %d)].comercioId".formatted(productoId)).value(1));
+	}
+
+	@Test
+	void listarProductosDeComercioInexistente_notFound() throws Exception {
+		mockMvc.perform(get("/sales-service/productos").param("comercioId", "999"))
+			.andExpect(status().isNotFound());
+	}
+
 	private long crearProducto(String descripcion, long tipoProductoId, double precioBase) throws Exception {
 		String requestBody = """
 			{

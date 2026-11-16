@@ -47,15 +47,20 @@ public class ProductoServiceImpl implements ProductoService {
 	}
 
 	/**
-	 * Listar productos. El repo devuelve {@code List<Producto>} (dominio), pero hacia el
+	 * Listar productos. Si llega un comercioId, solo los que vende ese comercio ("listar todos
+	 * los productos que venden"); si no, todos. Si el comercio no existe → 404.
+	 * El repo devuelve {@code List<Producto>} (dominio), pero hacia el
 	 * controller nunca salen entidades: con {@code map} se transforma cada una en un DTO.
 	 * {@code this::toResponse} es una <b>referencia a método</b>, equivalente a la lambda
 	 * {@code producto -> this.toResponse(producto)}. Solo se puede usar cuando el parámetro
 	 * de la lambda es exactamente el que se le pasa al método.
 	 */
 	@Override
-	public List<ProductoResponse> findAll() {
-		return productoRepository.findAll().stream().map(this::toResponse).toList();
+	public List<ProductoResponse> findAll(Long comercioId) {
+		List<Producto> productos = (comercioId == null)
+			? productoRepository.findAll()
+			: productoRepository.findByComercioId(getComercioOrThrow(comercioId).getId());
+		return productos.stream().map(this::toResponse).toList();
 	}
 
 	/**

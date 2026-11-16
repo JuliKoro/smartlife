@@ -39,6 +39,13 @@ public class InMemoryProductoRepository implements ProductoRepository {
 	}
 
 	@Override
+	public List<Producto> findByComercioId(Long comercioId) {
+		return productos.stream()
+			.filter(p -> p.getComercio() != null && p.getComercio().getId() == comercioId)
+			.toList();
+	}
+
+	@Override
 	public Producto save(Producto producto) {
 		if (producto.getId() == null) {
 			// Alta: el producto todavía no tiene id, se lo generamos

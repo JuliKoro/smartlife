@@ -17,11 +17,12 @@ import java.util.List;
  * Cada método sale del enunciado: "los comercios deben poder dar de alta (create),
  * modificar (update), eliminar (deleteById) y listar (findAll) todos los productos que
  * venden" y "consultar los precios finales" (getPrecio).
+ * {@code findAll(comercioId)} filtra por comercio; con {@code null} devuelve todos.
  * Recibe y devuelve DTOs, nunca entidades de dominio.
  */
 public interface ProductoService {
 
-	List<ProductoResponse> findAll();
+	List<ProductoResponse> findAll(Long comercioId);
 
 	ProductoResponse findById(Long id);
 

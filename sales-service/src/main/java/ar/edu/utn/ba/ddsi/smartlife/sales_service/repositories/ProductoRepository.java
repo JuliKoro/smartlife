@@ -26,6 +26,9 @@ public interface ProductoRepository {
 
 	Optional<Producto> findById(Long id);
 
+	// Productos que vende un comercio. Con una base de datos sería un "WHERE comercio_id = ?".
+	List<Producto> findByComercioId(Long comercioId);
+
 	Producto save(Producto producto);
 
 	void delete(Producto producto);

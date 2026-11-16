@@ -53,6 +53,29 @@
           }
         },
         {
+          "name": "Listar productos de un comercio (GET /sales-service/productos?comercioId={id})",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/sales-service/productos?comercioId={{comercioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sales-service",
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "comercioId",
+                  "value": "{{comercioId}}"
+                }
+              ]
+            },
+            "description": "Query param opcional. Si el comercio no existe responde 404."
+          }
+        },
+        {
           "name": "Obtener producto por id (GET /sales-service/productos/{id})",
           "request": {
             "method": "GET",
@@ -171,6 +194,10 @@
     },
     {
       "key": "productoId",
+      "value": "1"
+    },
+    {
+      "key": "comercioId",
       "value": "1"
     }
   ]
