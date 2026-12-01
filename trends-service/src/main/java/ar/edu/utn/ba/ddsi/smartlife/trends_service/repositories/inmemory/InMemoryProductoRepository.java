@@ -9,6 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación en memoria (una lista) usada mientras no hay base de datos. {@code @Repository} la registra como
+ * bean de Spring, que la inyecta donde se pida un {@link ProductoRepository}. Los datos se pierden al
+ * reiniciar la aplicación.
+ */
 @Repository
 public class InMemoryProductoRepository implements ProductoRepository {
 
@@ -26,6 +31,7 @@ public class InMemoryProductoRepository implements ProductoRepository {
 	}
 
 	@Override
+	// Sin id -> alta (se asigna id secuencial). Con id -> actualización: se reemplaza el existente.
 	public Producto save(Producto producto) {
 		if (producto.getId() == null) {
 			producto.setId(generadorId.siguiente());

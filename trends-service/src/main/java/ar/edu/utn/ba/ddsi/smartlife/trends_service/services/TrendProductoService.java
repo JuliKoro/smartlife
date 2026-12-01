@@ -6,6 +6,15 @@ import ar.edu.utn.ba.ddsi.smartlife.trends_service.dtos.producto.ProductoTrendRe
 
 import java.util.List;
 
+/**
+ * Casos de uso del Trends Service.
+ * <p>
+ * Cada método es un caso de uso que el controller (o un futuro consumidor del broker) dispara. El servicio
+ * <b>orquesta</b>: busca el producto, le pide al dominio que haga el trabajo y persiste. La lógica de negocio
+ * (umbrales, cambios de estado) NO está acá sino en {@code Producto} y {@code EstadoTendencia}.
+ * </p>
+ * Se define como interfaz para desacoplar al controller de la implementación (DIP) y poder reemplazarla o mockearla.
+ */
 public interface TrendProductoService {
 
     ProductoTrendResponse buscarPorId(Long idProducto);

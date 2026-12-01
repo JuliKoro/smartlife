@@ -10,6 +10,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Carga datos de ejemplo al iniciar la aplicación para poder probar con Postman.
+ * {@code @Configuration} marca la clase como fuente de definición de beans; {@code @Bean} sobre un
+ * {@code CommandLineRunner} hace que Spring ejecute esa lambda una vez, apenas arranca.
+ */
 @Configuration
 public class DataInitializer {
 
@@ -37,6 +42,8 @@ public class DataInitializer {
                     .build();
             productoRepository.save(smartTv50);
 
+            // Umbrales BAJOS solo para la demo: así se ven las transiciones Normal -> EnAuge -> EnTendencia con pocas
+            // requests. Los valores reales del enunciado son los defaults de cada clase de estado.
             Normal.setVentasMinimasParaAscender(3);
             EnAuge.setLikesMinimasParaAscender(2);
             EnAuge.setVentasMinimasParaAscender(5);
